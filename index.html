@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğrenci Başarı Tahmin Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #e0f7fa 0%, #e1bee7 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .welcome-message h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-message p {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .quick-help {
+            background: #fff3cd;
+            padding: 12px 15px;
+            margin: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .quick-help strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .connection-status {
+            padding: 12px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .connection-status.checking {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #6c757d;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-section h3 {
+            color: #495057;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #dc3545;
+            font-size: 16px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-example {
+            background: #e7f3ff;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #0066cc;
+            margin-top: 5px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            outline: none;
+        }
+
+        .slider-value {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result.warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+
+        .result.danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .result-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .result-score {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .result-details {
+            font-size: 14px;
+            line-height: 1.8;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            transition: width 1s ease-out;
+        }
+
+        .student-list {
+            list-style: none;
+        }
+
+        .student-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .student-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .student-item.at-risk {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .student-item.medium-risk {
+            border-left-color: #ffc107;
+            background: #fffef5;
+        }
+
+        .student-name {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .student-info {
+            font-size: 13px;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .risk-badge.high {
+            background: #dc3545;
+            color: white;
+        }
+
+        .risk-badge.medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .risk-badge.low {
+            background: #28a745;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .settings-section {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .settings-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .help-section {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .help-section h4 {
+            color: #0066cc;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .help-section ul {
+            margin-left: 20px;
+            font-size: 13px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Öğrenci Başarı Tahmin Sistemi</h1>
+            <p>Yapay Zeka Destekli Erken Uyarı Sistemi - TÜBİTAK 2209-A</p>
+        </div>
+
+        <div class="welcome-message">
+            <h2>👋 Hoş Geldiniz!</h2>
+            <p>Bu sistem, öğrencilerinizin başarı durumunu yapay zeka ile tahmin eder</p>
+        </div>
+
+        <div class="quick-help">
+            <strong>💡 Hızlı Başlangıç:</strong>
+            Uygulama otomatik olarak sunucuya bağlanır. 3 saniye bekleyin, yeşil onay işaretini görün ve kullanmaya başlayın!
+        </div>
+
+        <div id="connection-status" class="connection-status checking">
+            ⏳ Sunucu bağlantısı kontrol ediliyor...
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('predict')">
+                🔮 Tahmin Yap
+            </button>
+            <button class="tab" onclick="showTab('list')">
+                📊 Öğrenci Listesi
+            </button>
+            <button class="tab" onclick="showTab('help')">
+                ❓ Yardım
+            </button>
+        </div>
+
+        <div id="predict-tab" class="tab-content active">
+            <form id="prediction-form">
+                <div class="form-section">
+                    <h3>👤 Öğrenci Bilgileri</h3>
+                    <div class="form-group">
+                        <label>
+                            <span>Öğrenci Adı Soyadı</span>
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text" id="studentName" required placeholder="Örnek: Ahmet Yılmaz">
+                        <div class="input-hint">📝 Öğrencinin tam adını girin</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📊 Akademik Performans</h3>
+                    
+                    <div class="form-group">
+                        <label>
+                            <span>Vize Notu</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="midtermGrade" min="0" max="100" value="70" 
+                                   oninput="updateSlider('midtermGrade', 'midtermValue')" required>
+                            <span class="slider-value" id="midtermValue">70</span>
+                        </div>
+                        <div class="input-example">Örnek: İyi bir vize notu 70-100 arasıdır</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span>Ödev Ortalaması</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="homeworkAvg" min="0" max="100" value="75"
+                                   oninput="updateSlider('homeworkAvg', 'homeworkValue')" required>
+                            <span class="slider-value" id="homeworkValue">75</span>
+                        </div>
+                        <div class="input-hint">📚 Tüm ödevlerin not ortalaması</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span>Önceki Dönem Ortalaması</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="previousGPA" min="0" max="100" value="70"
+                                   oninput="updateSlider('previousGPA', 'gpaValue')" required>
+                            <span class="slider-value" id="gpaValue">70</span>
+                        </div>
+                        <div class="input-hint">📈 Bir önceki dönemin genel not ortalaması</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>✅ Devam ve Katılım</h3>
+                    
+                    <div class="form-group">
+                        <label>
+                            <span>Devam Oranı (%)</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="attendance" min="0" max="100" value="85"
+                                   oninput="updateSlider('attendance', 'attendanceValue')" required>
+                            <span class="slider-value" id="attendanceValue">85</span>
+                        </div>
+                        <div class="input-example">Örnek: %80 ve üzeri iyi sayılır</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span>Teslim Edilen Ödev Sayısı</span>
+                            <span class="required">*</span>
+                        </label>
+                        <input type="number" id="homeworkCount" min="0" max="20" value="8" required>
+                        <div class="input-hint">📝 Zamanında teslim edilen ödev sayısı</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📚 Çalışma Alışkanlıkları</h3>
+                    
+                    <div class="form-group">
+                        <label>
+                            <span>Haftalık Çalışma Saati</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="studyHours" min="0" max="30" value="10"
+                                   oninput="updateSlider('studyHours', 'studyValue')" required>
+                            <span class="slider-value" id="studyValue">10</span>
+                        </div>
+                        <div class="input-example">Örnek: Ortalama 10-15 saat önerilir</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="predictBtn">
+                    🔮 Yapay Zeka ile Tahmin Et
+                </button>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="fillExampleData('good')">
+                        ✅ İyi Öğrenci Örneği
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="fillExampleData('risk')">
+                        ⚠️ Riskli Öğrenci Örneği
+                    </button>
+                </div>
+            </form>
+
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p><strong>Yapay zeka analiz yapıyor...</strong></p>
+                <p style="font-size: 13px; color: #6c757d;">Lütfen bekleyin</p>
+            </div>
+
+            <div id="result" class="result"></div>
+        </div>
+
+        <div id="list-tab" class="tab-content">
+            <div class="help-section">
+                <h4>📊 Öğrenci Listesi Hakkında</h4>
+                <ul>
+                    <li>Tüm tahminler risk seviyesine göre sıralanır</li>
+                    <li>Kırmızı: Yüksek risk (acil destek gerekli)</li>
+                    <li>Sarı: Orta risk (takip edilmeli)</li>
+                    <li>Yeşil: Düşük risk (başarılı)</li>
+                </ul>
+            </div>
+            <div id="student-list-container"></div>
+        </div>
+
+        <div id="help-tab" class="tab-content">
+            <div class="help-section">
+                <h4>🎯 Sistemi Nasıl Kullanırım?</h4>
+                <ul>
+                    <li><strong>1. Adım:</strong> Uygulama açıldığında otomatik bağlanır (3-5 saniye)</li>
+                    <li><strong>2. Adım:</strong> Yeşil "✅ Sunucu hazır" mesajını görün</li>
+                    <li><strong>3. Adım:</strong> "Tahmin Yap" sekmesinde öğrenci bilgilerini girin</li>
+                    <li><strong>4. Adım:</strong> "Yapay Zeka ile Tahmin Et" butonuna tıklayın</li>
+                    <li><strong>5. Adım:</strong> Sonuçları "Öğrenci Listesi"nde görün</li>
+                </ul>
+            </div>
+
+            <div class="help-section">
+                <h4>💡 İpuçları</h4>
+                <ul>
+                    <li>Kaydırıcıları (slider) kullanarak hızlıca değer girebilirsiniz</li>
+                    <li>"Örnek" butonları ile test verileri doldurabilirsiniz</li>
+                    <li>Verileriniz telefonunuzda güvenle saklanır</li>
+                    <li>İnternet bağlantısı olmadan da önceki tahminleri görebilirsiniz</li>
+                </ul>
+            </div>
+
+            <div class="help-section">
+                <h4>🚨 Sorun mu Yaşıyorsunuz?</h4>
+                <ul>
+                    <li><strong>Sunucu bulunamadı:</strong> Bulut API adresini (Render) Ayarlar’dan girin veya lokal için bilgisayarda "python app.py" çalıştırın</li>
+                    <li><strong>Tahmin yapamıyorum:</strong> Tüm alanların dolu olduğundan emin olun</li>
+                    <li><strong>Bağlantı kopuyor:</strong> Telefon ve bilgisayar aynı WiFi ağında olmalı</li>
+                    <li><strong>Özel IP gerekiyorsa:</strong> Aşağıdaki butona basarak manuel ayarlayabilirsiniz</li>
+                </ul>
+                <button class="btn btn-secondary" onclick="showManualSettings()" style="margin-top: 10px;">
+                    ⚙️ Gelişmiş Ayarlar (Opsiyonel)
+                </button>
+            </div>
+
+            <div class="help-section">
+                <h4>📞 İletişim</h4>
+                <ul>
+                    <li>Proje Sahibi: Fikri Özgen</li>
+                    <li>Danışman: Mahir Atmış</li>
+                    <li>Kurum: Çukurova Üniversitesi Kozan MYO</li>
+                    <li>Proje: TÜBİTAK 2209-A</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="settings-tab" class="tab-content" style="display: none;">
+            <div class="help-section">
+                <h4>⚙️ Gelişmiş Ayarlar</h4>
+                <p style="margin-bottom: 10px;">Normalde otomatik bağlanır. Sorun yaşıyorsanız buradan manuel girebilirsiniz.</p>
+            </div>
+
+            <div class="settings-section">
+                <h3>🌐 Manuel Sunucu Adresi</h3>
+                <div class="form-group">
+                    <label>Sunucu Adresi (API URL)</label>
+                    <input type="text" id="apiUrl" placeholder="https://student-success-api-av08.onrender.com">
+                    <div class="input-hint">
+                        💡 Bilgisayarınızın IP adresi ve port numarası
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="saveSettings()">
+                    💾 Ekle ve Dene
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <h3>📊 İstatistikler</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalPredictions">0</span>
+                        <span class="stat-label">Toplam Tahmin</span>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                        <span class="stat-number" id="highRiskCount">0</span>
+                        <span class="stat-label">Yüksek Riskli</span>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
+                        <span class="stat-number" id="mediumRiskCount">0</span>
+                        <span class="stat-label">Orta Riskli</span>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%);">
+                        <span class="stat-number" id="lowRiskCount">0</span>
+                        <span class="stat-label">Düşük Riskli</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>🗑️ Veri Yönetimi</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        📤 Verileri Dışa Aktar
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        🗑️ Tüm Verileri Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+/* ============================
+   Öğrenci Başarı Tahmin UI JS (DEMO FIX)
+   - Sekmeler
+   - API bağlantı kontrolü (/health)
+   - Tahmin isteği (/predict)
+   - LocalStorage: öğrenci listesi + istatistik + export/clear
+   ============================ */
+
+let students = [];
+let apiUrl = localStorage.getItem('apiUrl') || 'https://student-success-api-av08.onrender.com'; // varsayılan: bulut API
+
+const possibleUrls = [
+  // Bulut (public) API - herkesin erişeceği adres
+  'https://student-success-api-av08.onrender.com',
+  // Lokal geliştirme (opsiyonel)
+  'http://localhost:5000',
+  'http://127.0.0.1:5000'
+];
+
+const LS_KEY = 'student_success_students_v1';
+
+function $(id){ return document.getElementById(id); }
+
+function safeJsonParse(s, fallback){
+  try { return JSON.parse(s); } catch { return fallback; }
+}
+
+/* ---------- TAB KONTROL ---------- */
+function showTab(tab, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+
+  const panel = $(tab + '-tab');
+  if (panel) panel.classList.add('active');
+
+  // inline onclick'te 'el' yoksa window.event fallback
+  const btn = el || (window.event && window.event.target);
+  if (btn && btn.classList) btn.classList.add('active');
+
+  if (tab === 'list') renderStudentList();
+}
+
+/* ---------- SLIDER ---------- */
+function updateSlider(inputId, valueId) {
+  const inp = $(inputId), out = $(valueId);
+  if (inp && out) out.innerText = inp.value;
+}
+
+/* ---------- ÖRNEK VERİ ---------- */
+function fillExampleData(type) {
+  if (type === 'good') {
+    studentName.value = 'Ahmet Yılmaz';
+    midtermGrade.value = 85;
+    homeworkAvg.value = 90;
+    previousGPA.value = 80;
+    attendance.value = 95;
+    homeworkCount.value = 10;
+    studyHours.value = 15;
+  } else {
+    studentName.value = 'Mehmet Kaya';
+    midtermGrade.value = 40;
+    homeworkAvg.value = 45;
+    previousGPA.value = 50;
+    attendance.value = 60;
+    homeworkCount.value = 3;
+    studyHours.value = 4;
+  }
+
+  updateSlider('midtermGrade','midtermValue');
+  updateSlider('homeworkAvg','homeworkValue');
+  updateSlider('previousGPA','gpaValue');
+  updateSlider('attendance','attendanceValue');
+  updateSlider('studyHours','studyValue');
+}
+
+/* ---------- MANUEL AYARLAR ---------- */
+function showManualSettings(){
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  const settings = $('settings-tab');
+  if (settings) settings.classList.add('active');
+  const apiInput = $('apiUrl');
+  if (apiInput) apiInput.value = apiUrl || localStorage.getItem('apiUrl') || '';
+}
+
+async function saveSettings(){
+  const apiInput = $('apiUrl');
+  const val = (apiInput && apiInput.value ? apiInput.value.trim() : '');
+  if (!val){
+    alert('API URL boş olamaz. Örnek: https://xyz.onrender.com');
+    return;
+  }
+  apiUrl = val.replace(/\/$/, '');
+  localStorage.setItem('apiUrl', apiUrl);
+  await checkConnection();
+  alert('Kaydedildi. Bağlantı kontrol edildi.');
+}
+
+/* ---------- STORAGE ---------- */
+function loadStudentsFromStorage(){
+  const raw = localStorage.getItem(LS_KEY);
+  students = safeJsonParse(raw, []);
+  if (!Array.isArray(students)) students = [];
+}
+
+function saveStudentsToStorage(){
+  localStorage.setItem(LS_KEY, JSON.stringify(students));
+}
+
+/* ---------- İSTATİSTİK / LİSTE ---------- */
+function riskKeyFromText(riskText){
+  // backend: "Yüksek Risk" | "Orta Risk" | "Düşük Risk"
+  const t = String(riskText || '').toLowerCase();
+  if (t.includes('yüksek')) return 'high';
+  if (t.includes('orta')) return 'medium';
+  return 'low';
+}
+
+function updateStats(){
+  const total = students.length;
+  const high = students.filter(s => s.risk_level === 'high').length;
+  const med  = students.filter(s => s.risk_level === 'medium').length;
+  const low  = students.filter(s => s.risk_level === 'low').length;
+
+  if ($('totalPredictions')) $('totalPredictions').innerText = String(total);
+  if ($('highRiskCount')) $('highRiskCount').innerText = String(high);
+  if ($('mediumRiskCount')) $('mediumRiskCount').innerText = String(med);
+  if ($('lowRiskCount')) $('lowRiskCount').innerText = String(low);
+}
+
+function renderStudentList(){
+  const container = $('student-list-container');
+  if (!container) return;
+
+  if (!students.length){
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <p>Henüz tahmin yapılmadı.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Risk öncelikli sırala: high > medium > low, sonra skor düşükten yükseğe
+  const order = {high:0, medium:1, low:2};
+  const sorted = [...students].sort((a,b) => {
+    const ra = order[a.risk_level] ?? 9;
+    const rb = order[b.risk_level] ?? 9;
+    if (ra !== rb) return ra - rb;
+    return (a.score ?? 0) - (b.score ?? 0);
+  });
+
+  const items = sorted.map(s => {
+    const riskClass = s.risk_level === 'high' ? 'at-risk' : (s.risk_level === 'medium' ? 'medium-risk' : '');
+    const badgeClass = s.risk_level === 'high' ? 'high' : (s.risk_level === 'medium' ? 'medium' : 'low');
+
+    return `
+      <li class="student-item ${riskClass}">
+        <div class="student-name">${escapeHtml(s.student_name || 'İsimsiz')}</div>
+        <div class="student-info">
+          Skor: <strong>${s.score ?? '-'}</strong> / 100<br/>
+          Başarılı Olasılık: <strong>%${s.success_prob ?? '-'}</strong><br/>
+          Tarih: ${escapeHtml(s.created_at || '')}
+        </div>
+        <span class="risk-badge ${badgeClass}">${escapeHtml(s.risk_text || '')}</span>
+      </li>
+    `;
+  }).join('');
+
+  container.innerHTML = `<ul class="student-list">${items}</ul>`;
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+/* ---------- EXPORT / CLEAR ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(students, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ogrenci_tahminleri_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData(){
+  if (!confirm('Tüm tahmin verileri silinsin mi?')) return;
+  students = [];
+  saveStudentsToStorage();
+  updateStats();
+  renderStudentList();
+  alert('Tüm veriler silindi.');
+}
+
+/* ---------- API BAĞLANTI ---------- */
+async function fetchWithTimeout(url, opts = {}, timeoutMs = 3500){
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+  try{
+    const r = await fetch(url, {...opts, signal: controller.signal});
+    return r;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function setConnectionStatus(state, text){
+  const el = $('connection-status');
+  if (!el) return;
+  el.classList.remove('connected','disconnected','checking');
+  el.classList.add(state);
+  el.innerText = text;
+}
+
+async function checkConnection(){
+  setConnectionStatus('checking', '⏳ Sunucu bağlantısı kontrol ediliyor...');
+  const candidates = [];
+
+  // Öncelik: localStorage > mevcut apiUrl > possibleUrls
+  const saved = (localStorage.getItem('apiUrl') || '').trim();
+  if (saved) candidates.push(saved.replace(/\/$/,''));
+  if (apiUrl) candidates.push(apiUrl.replace(/\/$/,''));
+  for (const u of possibleUrls){
+    const uu = (u || '').trim();
+    if (uu) candidates.push(uu.replace(/\/$/,''));
+  }
+
+  // uniq
+  const uniq = [...new Set(candidates)];
+
+  for (const base of uniq){
+    try{
+      const r = await fetchWithTimeout(base + '/health', {method:'GET'}, 3500);
+      if (r.ok){
+        apiUrl = base;
+        localStorage.setItem('apiUrl', apiUrl);
+        setConnectionStatus('connected', '✅ Sunucu hazır');
+        return true;
+      }
+    }catch(e){
+      // continue
+    }
+  }
+
+  setConnectionStatus('disconnected', '❌ Sunucuya bağlanılamadı (Ayarlar’dan API URL girin)');
+  return false;
+}
+
+/* ---------- TAHMİN ---------- */
+async function callPredict(){
+  // Backend (Flask) beklediği alan adları:
+  // student_name, midterm_grade, homework_avg, previous_gpa, attendance, homework_count, study_hours
+  const payload = {
+    student_name: String($('studentName')?.value || '').trim(),
+    midterm_grade: Number($('midtermGrade')?.value ?? 0),
+    homework_avg: Number($('homeworkAvg')?.value ?? 0),
+    previous_gpa: Number($('previousGPA')?.value ?? 0),
+    attendance: Number($('attendance')?.value ?? 0),
+    homework_count: Number($('homeworkCount')?.value ?? 0),
+    study_hours: Number($('studyHours')?.value ?? 0),
+  };
+
+  const r = await fetch(apiUrl + "/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok){
+    const msg = data.error || data.message || ('API hata: ' + r.status);
+    throw new Error(msg);
+  }
+
+  // Beklenen örnek cevap:
+  // { student_name, score, risk_level, probability_pass, message, created_at }
+  return data;
+}
+
+function showResultFromApi(api){
+  const result = $('result');
+  if (!result) return;
+
+  const score = Number(api.score ?? 0);
+  const riskText = String(api.risk_level || '');
+  const prob = Number(api.probability_pass ?? 0);
+  const probPct = Math.round(prob * 100);
+
+  const rk = riskKeyFromText(riskText);
+  const cls = rk === 'low' ? 'success' : (rk === 'medium' ? 'warning' : 'danger');
+  const icon = rk === 'low' ? '✅' : (rk === 'medium' ? '⚠️' : '🚨');
+
+  result.className = 'result ' + cls;
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="result-icon">${icon}</div>
+    <div class="result-text">${escapeHtml(api.message || '')}</div>
+    <div class="result-score">${score.toFixed(0)} / 100</div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:${Math.max(0, Math.min(100, score))}%">${score.toFixed(0)}%</div>
+    </div>
+    <div class="result-details">
+      <div><strong>Risk:</strong> ${escapeHtml(riskText)}</div>
+      <div><strong>Başarılı Olasılık:</strong> %${probPct}</div>
+      <div style="margin-top:8px"><strong>Not:</strong> ${escapeHtml(api.student_name || '')} için demo tahmin sonucudur.</div>
+    </div>
+  `;
+}
+
+function addStudentRecord(api){
+  const name = String(api.student_name || $('studentName')?.value || '').trim() || 'İsimsiz';
+  const score = Number(api.score ?? 0);
+  const riskText = String(api.risk_level || '');
+  const rk = riskKeyFromText(riskText);
+  const prob = Number(api.probability_pass ?? 0);
+  const probPct = Math.round(prob * 100);
+
+  students.push({
+    student_name: name,
+    score: Math.round(score * 100) / 100,
+    success_prob: probPct,
+    risk_level: rk,
+    risk_text: riskText,
+    created_at: new Date().toLocaleString('tr-TR')
+  });
+
+  saveStudentsToStorage();
+  updateStats();
+  renderStudentList();
+}
+
+/* ---------- FORM SUBMIT ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  loadStudentsFromStorage();
+  updateStats();
+  renderStudentList();
+
+  // Slider init
+  updateSlider('midtermGrade','midtermValue');
+  updateSlider('homeworkAvg','homeworkValue');
+  updateSlider('previousGPA','gpaValue');
+  updateSlider('attendance','attendanceValue');
+  updateSlider('studyHours','studyValue');
+
+  checkConnection();
+
+  const form = $('prediction-form');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const loading = $('loading');
+    const result = $('result');
+    if (result) result.style.display = 'none';
+
+    if (!String($('studentName')?.value || '').trim()){
+      alert('Öğrenci adını girin.');
+      return;
+    }
+
+    if (loading) loading.style.display = 'block';
+    try{
+      const ok = await checkConnection();
+      if (!ok) throw new Error('Sunucuya bağlanılamadı. Ayarlardan API URL girin.');
+      const apiRes = await callPredict();
+      showResultFromApi(apiRes);
+      addStudentRecord(apiRes);
+    }catch(err){
+      alert(err?.message || String(err));
+      setConnectionStatus('disconnected', '❌ Sunucuya bağlanılamadı (Ayarlar’dan API URL girin)');
+    }finally{
+      if (loading) loading.style.display = 'none';
+    }
+  });
+});
+</script>
+
+</body>
+
+</html>

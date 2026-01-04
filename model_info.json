@@ -1,0 +1,13 @@
+{
+    "model_name": "Logistic Regression",
+    "feature_columns": [
+        "vize_notu",
+        "odev_ortalamasi",
+        "devam_orani",
+        "odev_sayisi",
+        "calisma_saati",
+        "onceki_donem_ortalamasi"
+    ],
+    "version": "1.0",
+    "description": "Öğrenci Başarı Tahmin Modeli - TÜBİTAK 2209-A"
+}

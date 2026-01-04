@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════════
+ÖĞRENCİ BAŞARI TAHMİN SİSTEMİ - HIZLI KURULUM REHBERİ
+TÜBİTAK 2209-A Projesi
+═══════════════════════════════════════════════════════════════════
+
+🚀 HIZLI BAŞLANGIÇ:
+
+1. KÜTÜPHANE YÜKLEME:
+   cmd aç → Klasöre git → Şunu yaz:
+   
+   pip install -r requirements.txt
+   
+   (2-5 dakika sürer, bekleyin)
+
+2. MODELİ EĞİTME:
+   
+   python train_model.py
+   
+   (30-60 saniye, 3 dosya oluşacak)
+
+3. SUNUCUYU BAŞLATMA:
+   
+   python app.py
+   
+   (Bu pencereyi AÇIK BIRAKIN!)
+
+4. IP ADRESİNİ BULMA:
+   Yeni cmd aç:
+   
+   ipconfig
+   
+   IPv4 Adresi'ni not al (örn: 192.168.1.105)
+
+5. ANDROID UYGULAMASI:
+   - index.html → websitetoapk.com
+   - APK indir → Telefona yükle
+   - Aç → Otomatik bağlanır!
+
+═══════════════════════════════════════════════════════════════════
+SORUN ÇÖZME:
+
+❌ "python komut tanınmıyor"
+   → Python'u tekrar kur, "Add to PATH" işaretle
+
+❌ "ModuleNotFoundError"
+   → pip install -r requirements.txt tekrar çalıştır
+
+❌ "Model yüklenmemiş"
+   → python train_model.py tekrar çalıştır
+
+❌ "Sunucuya bağlanılamıyor"
+   → Telefon ve PC aynı WiFi'de mi kontrol et
+   → python app.py çalışıyor mu kontrol et
+
+═══════════════════════════════════════════════════════════════════
+İLETİŞİM:
+
+Proje Sahibi: Fikri Özgen
+Danışman: Mahir Atmış
+Kurum: Çukurova Üniversitesi Kozan Meslek Yüksekokulu
+
+TÜBİTAK 2209-A - 2025
+═══════════════════════════════════════════════════════════════════
